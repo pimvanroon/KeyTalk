@@ -1,0 +1,20 @@
+@page "/not-found"
+@rendermode InteractiveServer
+@using MudBlazor
+
+<PageTitle>Not Found - KeyTalk</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
+    <MudPaper Elevation="3" Class="pa-8">
+        <MudText Typo="Typo.h4" Color="Color.Warning" Class="mb-4">
+            <MudIcon Icon="@Icons.Material.Filled.QuestionMark" Size="Size.Large" /> Page Not Found
+        </MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            The page you're looking for doesn't exist.
+        </MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">
+            Return to Home
+        </MudButton>
+    </MudPaper>
+</MudContainer>
+

@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**\obj\**;**\bin\**</DefaultItemExcludes>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <Compile Remove="**\obj\**" />
+    <Compile Remove="**\bin\**" />
+    <Content Remove="**\obj\**" />
+    <Content Remove="**\bin\**" />
+    <EmbeddedResource Remove="**\obj\**" />
+    <EmbeddedResource Remove="**\bin\**" />
+    <None Remove="**\obj\**" />
+    <None Remove="**\bin\**" />
+  </ItemGroup>
+</Project>
+

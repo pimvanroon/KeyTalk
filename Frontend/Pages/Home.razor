@@ -1,0 +1,11 @@
+@page "/"
+@rendermode InteractiveServer
+@using KeyTalk.Bridge
+@inject IUserCertificateBridge Bridge
+
+<PageTitle>KeyTalk - Users & Certificates</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Users & Certificates Management</MudText>
+
+<UserList Bridge="@Bridge" />
+

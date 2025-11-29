@@ -1,0 +1,105 @@
+@rendermode InteractiveServer
+@using KeyTalk.Bridge
+@inject MudBlazor.ISnackbar Snackbar
+
+<MudDrawer @bind-Open="_isOpen" Anchor="Anchor.Right" Elevation="2" Variant="DrawerVariant.Temporary" 
+           ClipMode="DrawerClipMode.Always" Width="@GetDrawerWidth()" Style="max-width: 90vw; transition: width 0.3s ease;">
+    <MudDrawerHeader>
+        <MudText Typo="Typo.h6">User Details</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="CloseDrawer" />
+    </MudDrawerHeader>
+    <div style="overflow-y: auto; overflow-x: hidden; height: calc(100vh - 64px);">
+        @if (User != null)
+        {
+            <MudContainer Class="mt-4 mb-4" MaxWidth="MaxWidth.False" Style="width: 100%; padding: 16px;">
+                <MudText Typo="Typo.h5" Class="mb-4">@User.Name</MudText>
+                
+                <MudGrid>
+                    <MudItem xs="12">
+                        <MudText><strong>ID:</strong> @User.Id</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudText><strong>Email:</strong> @User.Email</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudText><strong>Certificate Count:</strong> @User.CertificateIds.Count</MudText>
+                    </MudItem>
+                </MudGrid>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-3">Certificates</MudText>
+                
+                @if (_certificates == null)
+                {
+                    <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+                }
+                else if (!_certificates.Any())
+                {
+                    <MudText>No certificates found for this user.</MudText>
+                }
+                else
+                {
+                    <CertificateList Certificates="@_certificates" />
+                }
+            </MudContainer>
+        }
+    </div>
+</MudDrawer>
+
+@code {
+    [Parameter]
+    public Contracts.User? User { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    [Parameter]
+    public IUserCertificateBridge Bridge { get; set; } = null!;
+
+    private bool _isOpen = true;
+    private IEnumerable<Contracts.Certificate>? _certificates;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (User != null)
+        {
+            _isOpen = true;
+            try
+            {
+                _certificates = await Bridge.GetCertificatesForUserAsync(User.Id);
+                StateHasChanged(); // Update UI when certificates load
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error loading certificates: {ex.Message}", MudBlazor.Severity.Error);
+            }
+        }
+    }
+    
+    private string GetDrawerWidth()
+    {
+        // Adjust width based on certificate count
+        // More certificates = wider drawer to accommodate table
+        var certificateCount = _certificates?.Count() ?? 0;
+        
+        if (certificateCount > 5)
+        {
+            return "800px";
+        }
+        else if (certificateCount > 2)
+        {
+            return "700px";
+        }
+        
+        return "600px";
+    }
+
+    private async Task CloseDrawer()
+    {
+        _isOpen = false;
+        await Task.Delay(250); // Wait for drawer animation
+        await OnClose.InvokeAsync();
+    }
+}
+

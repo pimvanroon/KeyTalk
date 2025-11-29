@@ -1,0 +1,97 @@
+@inherits LayoutComponentBase
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+
+<MudThemeProvider Theme="@_theme" @bind-IsDarkMode="_isDarkMode" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<MudPopoverProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1" Color="Color.Primary">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" />
+        <MudText Typo="Typo.h6">KeyTalk - Users & Certificates</MudText>
+
+        <MudSpacer />
+
+        <MudIconButton Color="Color.Inherit"
+                       Icon="@(_isDarkMode ? Icons.Material.Filled.DarkMode : Icons.Material.Filled.LightMode)"
+                       OnClick="ToggleTheme" />
+    </MudAppBar>
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private const string ThemeStorageKey = "keytalk-theme";
+
+    private bool _isDarkMode;
+
+    private readonly MudTheme _theme = new()
+    {
+        // Light theme: clean, bright, with subtle grey surfaces
+        PaletteLight = new PaletteLight
+        {
+            Primary = Colors.Blue.Darken2,
+            Secondary = Colors.Indigo.Accent3,
+            Background = "#f5f5f5",                  // Very light background
+            Surface = Colors.Shades.White,           // Pure white cards/surfaces
+            AppbarBackground = Colors.Blue.Darken3,  // Strong blue appbar
+            AppbarText = Colors.Shades.White,
+            TextPrimary = "#212121",                 // Dark grey text
+            TextSecondary = "#616161",               // Medium grey text
+            DrawerBackground = "#eeeeee",            // Light grey drawer
+            Divider = "#e0e0e0"                      // Subtle divider
+        },
+
+        // Dark theme: true dark background with vibrant accents
+        PaletteDark = new PaletteDark
+        {
+            Primary = Colors.Cyan.Accent2,
+            Secondary = Colors.DeepPurple.Accent2,
+            Background = "#0B0C10",                  // Nearly black background
+            Surface = "#151720",                     // Dark card background
+            AppbarBackground = "#10121A",            // Slightly lighter than background
+            AppbarText = Colors.Shades.White,
+            TextPrimary = Colors.Shades.White,
+            TextSecondary = "#b0bec5",              // Soft blue-grey
+            DrawerBackground = "#14151F",
+            Divider = "#263238"                      // Dark divider
+        }
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                var stored = await JS.InvokeAsync<string?>("localStorage.getItem", ThemeStorageKey);
+                _isDarkMode = string.Equals(stored, "dark", StringComparison.OrdinalIgnoreCase);
+                StateHasChanged();
+            }
+            catch
+            {
+                // Ignore JS interop errors and fall back to default theme
+            }
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        _isDarkMode = !_isDarkMode;
+
+        try
+        {
+            var value = _isDarkMode ? "dark" : "light";
+            await JS.InvokeVoidAsync("localStorage.setItem", ThemeStorageKey, value);
+        }
+        catch
+        {
+            // Ignore JS interop errors; theme will still toggle for current session
+        }
+    }
+}

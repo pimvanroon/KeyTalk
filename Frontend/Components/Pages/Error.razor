@@ -1,0 +1,20 @@
+@page "/Error"
+@rendermode InteractiveServer
+@using MudBlazor
+
+<PageTitle>Error - KeyTalk</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="mt-8">
+    <MudPaper Elevation="3" Class="pa-8">
+        <MudText Typo="Typo.h4" Color="Color.Error" Class="mb-4">
+            <MudIcon Icon="@Icons.Material.Filled.Error" Size="Size.Large" /> An Error Occurred
+        </MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            Sorry, an error occurred while processing your request.
+        </MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">
+            Return to Home
+        </MudButton>
+    </MudPaper>
+</MudContainer>
+

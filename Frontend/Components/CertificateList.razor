@@ -1,0 +1,31 @@
+@rendermode InteractiveServer
+
+<MudTable Items="@Certificates" Hover="true" Striped="true" Dense="true" Style="width: 100%;">
+    <HeaderContent>
+        <MudTh>ID</MudTh>
+        <MudTh>Name</MudTh>
+        <MudTh>Issuer</MudTh>
+        <MudTh>Serial Number</MudTh>
+        <MudTh>Valid From</MudTh>
+        <MudTh>Valid To</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="ID">@context.Id</MudTd>
+        <MudTd DataLabel="Name">@context.Name</MudTd>
+        <MudTd DataLabel="Issuer">@context.Issuer</MudTd>
+        <MudTd DataLabel="Serial Number">@context.SerialNumber</MudTd>
+        <MudTd DataLabel="Valid From">@FormatDate(context.ValidFrom)</MudTd>
+        <MudTd DataLabel="Valid To">@FormatDate(context.ValidTo)</MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    [Parameter]
+    public IEnumerable<Contracts.Certificate> Certificates { get; set; } = Enumerable.Empty<Contracts.Certificate>();
+
+    private string FormatDate(long unixTimestamp)
+    {
+        var dateTime = DateTimeOffset.FromUnixTimeSeconds(unixTimestamp).DateTime;
+        return dateTime.ToString("yyyy-MM-dd");
+    }
+}

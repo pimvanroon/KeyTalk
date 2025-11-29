@@ -1,0 +1,119 @@
+@rendermode InteractiveServer
+@using KeyTalk.Bridge
+@inject MudBlazor.ISnackbar Snackbar
+
+<MudCard>
+    <MudCardContent>
+        <MudText Typo="Typo.h6" Class="mb-4">Users</MudText>
+        
+        @if (_users == null)
+        {
+            <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+        }
+        else
+        {
+            <MudTable Items="@_users" Hover="true" Striped="true" Dense="true" OnRowClick="@OnRowClickCallback">
+                <ToolBarContent>
+                    <MudText Typo="Typo.h6">@_users.Count() Users</MudText>
+                </ToolBarContent>
+                <HeaderContent>
+                    <MudTh>ID</MudTh>
+                    <MudTh>Name</MudTh>
+                    <MudTh>Email</MudTh>
+                    <MudTh>Certificates</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="ID">@context.Id</MudTd>
+                    <MudTd DataLabel="Name">@context.Name</MudTd>
+                    <MudTd DataLabel="Email">@context.Email</MudTd>
+                    <MudTd DataLabel="Certificates">
+                        <MudTooltip Text="@GetCertificateTooltipText(context)" Arrow="true" Placement="Placement.Top">
+                            <MudChip T="int" Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled">
+                                @context.CertificateIds.Count
+                            </MudChip>
+                        </MudTooltip>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        }
+    </MudCardContent>
+</MudCard>
+
+@if (_selectedUser != null)
+{
+    <UserDetailsDrawer 
+        User="@_selectedUser" 
+        OnClose="OnDrawerClose"
+        Bridge="@Bridge" />
+}
+
+@code {
+    [Parameter]
+    public IUserCertificateBridge Bridge { get; set; } = null!;
+
+    private IEnumerable<Contracts.User>? _users;
+    private Contracts.User? _selectedUser;
+    private Dictionary<int, IEnumerable<Contracts.Certificate>> _userCertificates = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _users = await Bridge.GetUsersAsync();
+            
+            // Load certificates for all users to show in tooltips
+            if (_users != null)
+            {
+                foreach (var user in _users)
+                {
+                    try
+                    {
+                        var certificates = await Bridge.GetCertificatesForUserAsync(user.Id);
+                        _userCertificates[user.Id] = certificates;
+                    }
+                    catch
+                    {
+                        // If certificate loading fails, just continue
+                        _userCertificates[user.Id] = Enumerable.Empty<Contracts.Certificate>();
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error loading users: {ex.Message}", MudBlazor.Severity.Error);
+        }
+    }
+    
+    private string GetCertificateTooltipText(Contracts.User user)
+    {
+        if (user.CertificateIds.Count == 0)
+        {
+            return "No certificates";
+        }
+        
+        if (_userCertificates.TryGetValue(user.Id, out var certificates) && certificates.Any())
+        {
+            var certificateDetails = certificates.Select(c => $"{c.Name} ({c.Issuer})").ToList();
+            return string.Join("\n", certificateDetails);
+        }
+        
+        return $"{user.CertificateIds.Count} certificate(s)";
+    }
+
+    private void OnRowClick(TableRowClickEventArgs<Contracts.User> args)
+    {
+        _selectedUser = args.Item;
+        StateHasChanged();
+    }
+    
+    private EventCallback<TableRowClickEventArgs<Contracts.User>> OnRowClickCallback => 
+        EventCallback.Factory.Create<TableRowClickEventArgs<Contracts.User>>(this, OnRowClick);
+
+    private void OnDrawerClose()
+    {
+        _selectedUser = null;
+        StateHasChanged();
+    }
+}
+

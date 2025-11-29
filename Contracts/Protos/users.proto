@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+option csharp_namespace = "Contracts";
+
+package keytalk;
+
+// User message definition
+message User {
+  int32 id = 1;
+  string name = 2;
+  string email = 3;
+  repeated int32 certificate_ids = 4; // List of certificate IDs linked to this user
+}
+
+// Certificate message definition
+message Certificate {
+  int32 id = 1;
+  string name = 2;
+  string issuer = 3;
+  string serial_number = 4;
+  int64 valid_from = 5; // Unix timestamp
+  int64 valid_to = 6;   // Unix timestamp
+  int32 user_id = 7;    // Owner user ID
+}
+
+// Request/Response messages for Users service
+message GetUsersRequest {
+  // Empty for now, can be extended with filters
+}
+
+message GetUsersResponse {
+  repeated User users = 1;
+}
+
+message GetUserRequest {
+  int32 user_id = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+}
+
+// Request/Response messages for Certificates service
+message GetCertificatesRequest {
+  int32 user_id = 1; // Filter by user ID
+}
+
+message GetCertificatesResponse {
+  repeated Certificate certificates = 1;
+}
+
+message GetCertificateRequest {
+  int32 certificate_id = 1;
+}
+
+message GetCertificateResponse {
+  Certificate certificate = 1;
+}
+
+// Users service definition
+service UsersService {
+  rpc GetUsers(GetUsersRequest) returns (GetUsersResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+}
+
+// Certificates service definition
+service CertificatesService {
+  rpc GetCertificates(GetCertificatesRequest) returns (GetCertificatesResponse);
+  rpc GetCertificate(GetCertificateRequest) returns (GetCertificateResponse);
+}
+
